@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw - 智能学术辅导与规划平台</title>
+    <style>
+        :root {
+            /* 暗金配色系统 */
+            --bg-base: #0a0a0a;
+            --bg-surface: #141414;
+            --gold-primary: #d4af37;
+            --gold-light: #f6e094;
+            --gold-dark: #997a15;
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --border-color: #333333;
+        }
+
+        /* 苹果风格排版与重置 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* 顶部导航 (毛玻璃效果) */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        nav span {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, var(--gold-light), var(--gold-primary));
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            padding: 150px 20px 80px;
+            text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            margin-bottom: 15px;
+            line-height: 1.1;
+        }
+        .hero p {
+            font-size: 24px;
+            color: var(--text-muted);
+            font-weight: 400;
+            margin-bottom: 0;
+        }
+
+        /* 模块容器 */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px 100px;
+        }
+
+        /* 卡片设计 (平滑悬浮) */
+        .card {
+            background-color: var(--bg-surface);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.08);
+            border-color: var(--gold-dark);
+        }
+        
+        .card h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .badge {
+            font-size: 12px;
+            color: var(--bg-base);
+            background-color: var(--gold-primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        /* 表单与按钮 */
+        textarea {
+            width: 100%;
+            height: 100px;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+        }
+        
+        button {
+            margin-top: 20px;
+            background-color: var(--text-main);
+            color: var(--bg-base);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        button:hover {
+            background-color: var(--gold-primary);
+            transform: scale(1.02);
+        }
+        button:disabled {
+            background-color: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 结果展示区 */
+        .output-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(145deg, #1a1a1a, #111111);
+            border-left: 4px solid var(--gold-primary);
+            border-radius: 12px;
+            font-size: 14px;
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .output-box strong { color: var(--gold-light); }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 25px;
+            color: var(--gold-primary);
+            font-size: 14px;
+            letter-spacing: 1px;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* 动画 */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <span>OpenClaw Core</span>
+    </nav>
+
+    <div class="hero">
+        <h1>次世代多 Agent 协作网络</h1>
+        <p>基于本地部署，专为复杂学术推理与系统级任务打造。</p>
+    </div>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>理科长链推理 <span class="badge">MCV4U</span></h2>
+            <div class="desc">切断大模型“跳步”幻觉，强制执行正负区间分步推导。</div>
+            <textarea id="mathInput">求绝对值函数 f(x) = x|x| 在 x=0 处的导数，并分别讨论正负区间。</textarea>
+            <button id="mathBtn" onclick="runAgent('math')">执行推理逻辑</button>
+            <div id="mathLoading" class="loading">正在分配算力并拆解逻辑链...</div>
+            <div id="mathOutput" class="output-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>学术合规审查 <span class="badge">CIA4U</span></h2>
+            <div class="desc">深度分析商科报告，自动剥离直接引用并进行意译重构。</div>
+            <textarea id="bizInput">The Canadian credit card market is highly concentrated. As stated in the textbook, "The top five banks control over 85% of the credit card issuance, operating in an oligopoly."</textarea>
+            <button id="bizBtn" onclick="runAgent('biz')">启动合规重构</button>
+            <div id="bizLoading" class="loading">正在重组句式结构并校验查重率...</div>
+            <div id="bizOutput" class="output-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>本地部署环境诊断 <span class="badge">WSL/API</span></h2>
+            <div class="desc">针对 Windows Subsystem for Linux 及 API 联调进行深度排错。</div>
+            <textarea id="itInput">在 Windows 10 下通过 WSL 部署 OpenClaw 时，调用外部 API 接口持续报 Connection Refused，求排查方案。</textarea>
+            <button id="itBtn" onclick="runAgent('it')">执行底层环境诊断</button>
+            <div id="itLoading" class="loading">正在模拟扫描 WSL 网桥配置与端口...</div>
+            <div id="itOutput" class="output-box"></div>
+        </div>
+
+        <div class="card">
+            <h2>跨国高校对比 <span class="badge">升学规划</span></h2>
+            <div class="desc">整合全球高校数据，生成定制化商科项目分析报告。</div>
+            <textarea id="uniInput">生成一份商业分析(Business Analytics)本科的择校对比，重点对比麦考瑞大学(Macquarie)与莫纳什大学(Monash)的课程设置与就业优势。</textarea>
+            <button id="uniBtn" onclick="runAgent('uni')">生成商业分析对比</button>
+            <div id="uniLoading" class="loading">正在检索最新课程大纲与就业数据...</div>
+            <div id="uniOutput" class="output-box"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // 模拟各模块的 Agent 返回结果
+        const agentResponses = {
+            math: `
+                <strong>[计算完成] 符合分步评分标准</strong><br><br>
+                题目：f(x) = x|x|<br><br>
+                <span style="color:#a1a1aa">步骤 1：拆解绝对值</span><br>
+                当 x > 0 时, f(x) = x²<br>
+                当 x < 0 时, f(x) = -x²<br><br>
+                <span style="color:#a1a1aa">步骤 2：正负区间独立求导</span><br>
+                [x > 0]  f'(x) = 2x<br>
+                [x < 0]  f'(x) = -2x<br><br>
+                <span style="color:#d4af37"><strong>最终结论：</strong>导数 f'(x) = 2|x|。</span>
+            `,
+            biz: `
+                <strong>[重构完成] 零查重风险 (Paraphrased)</strong><br><br>
+                <span style="color: #ff453a; font-size: 13px;">⚠ 拦截: 剥离违规直接引用文本</span><br><br>
+                <strong>意译输出内容：</strong><br>
+                The Canadian credit card landscape demonstrates extreme consolidation. The five largest financial institutions dominate the sector by managing in excess of 85% of all issuances, effectively creating an oligopolistic environment.<br><br>
+                <span style="color: #32d74b; font-size: 13px;">✓ 商业核心逻辑已保留  ✓ 句型已反转</span>
+            `,
+            it: `
+                <strong>[诊断完成] 发现网络环境冲突</strong><br><br>
+                分析您的 Windows 10 WSL 环境配置，最可能的故障点为 WSL2 的 NAT 网络机制导致 API 请求无法穿透至宿主机。<br><br>
+                <strong>修复建议：</strong><br>
+                1. 在 WSL 终端输入 <code>cat /etc/resolv.conf</code> 获取宿主机 Nameserver IP。<br>
+                2. 将代码中的 localhost 或 127.0.0.1 替换为该 IP。<br>
+                3. 确保 Windows 防火墙已放行该 API 端口的入站规则。
+            `,
+            uni: `
+                <strong>[评估生成] 澳洲商学院(八大 vs 非八大)</strong><br><br>
+                <strong>Monash (莫纳什大学):</strong><br>
+                作为澳洲八大(Go8)之一，其商科拥有三重认证。课程偏向数据挖掘与高级计量经济学，学术严谨度极高，适合追求高声誉和回国就业（HR 简历初筛通过率高）。<br><br>
+                <strong>Macquarie (麦考瑞大学):</strong><br>
+                虽非八大，但其商学院在澳洲当地极具认可度，尤其在悉尼的金融圈。课程设置更注重实战，且更易获得本地企业的实习机会（PACE 项目）。<br><br>
+                <strong>Agent 建议：</strong>若计划毕业后回国发展，优选 Monash；若以在澳积累工作经验为核心目标，Macquarie 具备极高性价比。
+            `
+        };
+
+        function runAgent(type) {
+            const btn = document.getElementById(type + 'Btn');
+            const loading = document.getElementById(type + 'Loading');
+            const output = document.getElementById(type + 'Output');
+            
+            // UI 状态切换
+            btn.disabled = true;
+            loading.style.display = 'block';
+            output.style.display = 'none';
+
+            // 模拟大模型思考延迟 (1.5s - 2.5s)
+            const delay = Math.floor(Math.random() * 1000) + 1500;
+            
+            setTimeout(() => {
+                loading.style.display = 'none';
+                output.style.display = 'block';
+                output.innerHTML = agentResponses[type];
+                btn.disabled = false;
+            }, delay);
+        }
+    </script>
+</body>
+</html>
